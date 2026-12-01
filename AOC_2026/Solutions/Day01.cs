@@ -24,7 +24,7 @@ namespace AOC_2026
                 }
             }
 
-            var sorted = idCount.ToImmutableSortedDictionary().OrderByDescending(x => x.Value).Select(x => int.Parse(x.Key)).ToList();
+            var sorted = idCount.OrderByDescending(x => x.Value).Select(x => int.Parse(x.Key)).ToList();
 
             total = sorted[0] * sorted[1] * sorted[2];
 
@@ -51,7 +51,7 @@ namespace AOC_2026
                 }
             }
 
-            var sorted = idCount.ToImmutableSortedDictionary().OrderBy(x => x.Value).Select(x => int.Parse(x.Key)).ToList();
+            var sorted = idCount.OrderBy(x => x.Value).Select(x => int.Parse(x.Key)).ToList();
 
             total = sorted[0] * sorted[1] * sorted[2];
 
