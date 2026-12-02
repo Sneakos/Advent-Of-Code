@@ -1,6 +1,4 @@
-﻿using System.Collections.Immutable;
-
-namespace AOC_2026
+﻿namespace AOC_2026
 {
     public class Day01 : Solution
     {
