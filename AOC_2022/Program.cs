@@ -14,8 +14,8 @@ Solution solution;
 //solution = new Day09(); //this might be the first time in history my second solution worked first try
 //solution = new Day10(); //also got this part two first try, something is in the coffee today
 //solution = new Day11(); //part two was less programming and more math
-solution = new Day12();
-//solution = new Day13();
+//solution = new Day12(); //probably not the optimal solution, but we got there
+solution = new Day13();
 //solution = new Day14();
 //solution = new Day15();
 //solution = new Day16();
