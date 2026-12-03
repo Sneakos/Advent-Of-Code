@@ -27,15 +27,15 @@ namespace AOC_2022
 
         public override string GetPartTwoSolution()
         {
-            string[] input = TestInput;
+            string[] input = Input;
 
-            int rounds = 20;
+            int rounds = 10000;
 
             //parallel arrays
-            List<Monkey2> monkeys = [];
+            List<Monkey> monkeys = [];
             List<long> monkeyItemCount = [];
 
-            GetMonkey2Data(input, monkeys, monkeyItemCount);
+            GetMonkeyData(input, monkeys, monkeyItemCount);
             RunRounds2(rounds, monkeys, monkeyItemCount);
 
             monkeyItemCount.Sort();
@@ -45,6 +45,8 @@ namespace AOC_2022
 
             return total.ToString();
         }
+
+        int divisibleLCM = 1;
 
         private void GetMonkeyData(string[] input, List<Monkey> monkeys, List<long> monkeyItemCount)
         {
@@ -61,33 +63,11 @@ namespace AOC_2022
                 string mathOp = opParts[3];
                 string opMod = opParts[4];
                 int divisibleTest = int.Parse(test.Split(" ")[2]);
+                divisibleLCM *= divisibleTest;
                 int trueMonkey = int.Parse(trueResult.Split(" ")[3]);
                 int falseMonkey = int.Parse(falseResult.Split(" ")[3]);
 
                 monkeys.Add(new Monkey(items, mathOp, opMod, divisibleTest, trueMonkey, falseMonkey));
-                monkeyItemCount.Add(0);
-            }
-        }
-
-        private void GetMonkey2Data(string[] input, List<Monkey2> monkeys, List<long> monkeyItemCount)
-        {
-            for (int i = 0; i < input.Length; i += 7)
-            {
-                string startingItems = input[i + 1].Split(":")[1].Trim();
-                string operation = input[i + 2].Split(":")[1].Trim();
-                string test = input[i + 3].Split(":")[1].Trim();
-                string trueResult = input[i + 4].Split(":")[1].Trim();
-                string falseResult = input[i + 5].Split(":")[1].Trim();
-
-                List<decimal> items = startingItems.Split(", ").Select(x => decimal.Parse(x)).ToList();
-                var opParts = operation.Split(" ");
-                string mathOp = opParts[3];
-                string opMod = opParts[4];
-                decimal divisibleTest = decimal.Parse(test.Split(" ")[2]);
-                int trueMonkey = int.Parse(trueResult.Split(" ")[3]);
-                int falseMonkey = int.Parse(falseResult.Split(" ")[3]);
-
-                monkeys.Add(new Monkey2(items, mathOp, opMod, divisibleTest, trueMonkey, falseMonkey));
                 monkeyItemCount.Add(0);
             }
         }
@@ -115,19 +95,20 @@ namespace AOC_2022
             }
         }
 
-        private void RunRounds2(int rounds, List<Monkey2> monkeys, List<long> monkeyItemCount)
+        private void RunRounds2(int rounds, List<Monkey> monkeys, List<long> monkeyItemCount)
         {
             for (int i = 0; i < rounds; i++)
             {
                 for (int m = 0; m < monkeys.Count; m++)
                 {
-                    Monkey2 monkey = monkeys[m];
+                    Monkey monkey = monkeys[m];
                     monkeyItemCount[m] += monkey.Items.Count;
 
                     while (monkey.Items.Count > 0)
                     {
-                        decimal item = monkey.Items[0];
+                        long item = monkey.Items[0];
                         item = monkey.RunOperation(item);
+                        item %= divisibleLCM; //so this kind of makes sense in my head, but it was kinda a longshot that it would work. but it did!
 
                         int newMonkey = monkey.GetMonkeyTarget(item);
                         monkeys[newMonkey].Items.Add(item);
@@ -194,100 +175,6 @@ namespace AOC_2022
         }
 
         public long RunOperation(long item)
-        {
-            return _operation(item);
-        }
-    }
-
-    public class Monkey2
-    {
-        public List<decimal> Items = [];
-
-        private decimal f = 10000;
-        private decimal fd = 100;
-
-        private decimal _divisibleTest;
-        private int _trueMonkey, _falseMonkey;
-        private Func<decimal, decimal> _operation;
-
-        public Monkey2(List<decimal> startingItems, string mathOp, string opMod, decimal divisibleTest, int trueMonkey, int falseMonkey)
-        {
-            foreach (decimal item in startingItems)
-            {
-                decimal i = item / f;
-                Items.Add(i);
-            }
-
-            if (mathOp == "*")
-            {
-                if (opMod == "old")
-                {
-                    _operation = (old) => 
-                    {
-                        if (old < fd)
-                        {
-                            return (old * f * old * f) / f;
-                        }
-                        return old * old;
-                    };
-                }
-                else
-                {
-                    decimal mod = decimal.Parse(opMod) / f;
-                    _operation = (old) => 
-                    { 
-                        if (old < fd)
-                        {
-                            decimal test = (old * f * mod * f) / f;
-                            return test;
-                        }
-                        return old * mod; 
-                    };
-                }
-            }
-            else if (mathOp == "+")
-            {
-                if (opMod == "old")
-                {
-                    _operation = (old) => 
-                    {
-                        if (old < fd)
-                        {
-                            return (old * f + old * f) / f;
-                        }
-                        return old + old; 
-                    };
-                }
-                else
-                {
-                    decimal mod = decimal.Parse(opMod) / f;
-                    _operation = (old) => 
-                    {
-                        if (old < fd)
-                        {
-                            return (old * f + mod * f) / f;
-                        }
-                        return old + mod;
-                    };
-                }
-            }
-
-            _divisibleTest = divisibleTest / f;
-            _trueMonkey = trueMonkey;
-            _falseMonkey = falseMonkey;
-        }
-
-        public int GetMonkeyTarget(decimal item)
-        {
-            if (item % _divisibleTest == 0)
-            {
-                return _trueMonkey;
-            }
-
-            return _falseMonkey;
-        }
-
-        public decimal RunOperation(decimal item)
         {
             return _operation(item);
         }

@@ -16,7 +16,7 @@
 
         public override string GetPartTwoSolution()
         {
-            string[] input = TestInput;
+            string[] input = Input;
 
             string[] waypointStrings = ["", "", "", "", "", ""];
             Dictionary<char, int> waypoints = new() { { 'r', 0 }, { 'o', 5 }, { 'y', 4 }, { 'g', 3 }, { 'b', 2 }, { 'v', 1 } };
