@@ -5,8 +5,8 @@ Solution solution;
 
 //solution = new Day01();
 //solution = new Day02();
-solution = new Day03();
-//solution = new Day04();
+//solution = new Day03();
+solution = new Day04();
 //solution = new Day05();
 //solution = new Day06();
 //solution = new Day07();
