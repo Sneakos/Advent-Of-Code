@@ -361,4 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+AOC_2022/Inputs/
+AOC_2023/Inputs/
+AOC_2025/AOC_2025/Inputs/
 AOC_2026/Inputs/
