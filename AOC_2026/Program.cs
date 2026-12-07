@@ -7,8 +7,8 @@ Solution solution;
 //solution = new Day02();
 //solution = new Day03();
 //solution = new Day04();
-solution = new Day05();
-//solution = new Day06();
+//solution = new Day05();
+solution = new Day06(); //don't look at part two
 //solution = new Day07();
 //solution = new Day08();
 //solution = new Day09();
