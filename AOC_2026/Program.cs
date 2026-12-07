@@ -8,8 +8,8 @@ Solution solution;
 //solution = new Day03();
 //solution = new Day04();
 //solution = new Day05();
-solution = new Day06(); //don't look at part two
-//solution = new Day07();
+//solution = new Day06(); //don't look at part two
+solution = new Day07();
 //solution = new Day08();
 //solution = new Day09();
 //solution = new Day10();
@@ -29,5 +29,5 @@ solution = new Day06(); //don't look at part two
 //solution = new Day24();
 //solution = new Day25();
 
-//solution.SolvePartOne();
-solution.SolvePartTwo();
+solution.SolvePartOne();
+//solution.SolvePartTwo();

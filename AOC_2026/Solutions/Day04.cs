@@ -42,7 +42,6 @@
                 {
                     testSubst += substr;
                 }
-                //if (testSubst.Substring(0, line.Length) == line)
                 if (Equals(testSubst.Substring(0, line.Length), line, substr.Length))
                 {
                     return i + 1;
