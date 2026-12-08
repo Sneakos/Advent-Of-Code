@@ -3,7 +3,10 @@
     public class Day07 : Solution
     {
         Dictionary<string, Coordinate> KnownSpots = [];
+        Dictionary<string, List<string>> FlippedSpots = [];
         Dictionary<string, List<string>> Spots = [];
+
+        List<string> Unknowns = [];
 
         public override string GetPartOneSolution()
         {
@@ -33,7 +36,7 @@
                 }
             }
 
-            Coordinate shovelLoc = GetSpotFromLocStr(Spots["SHOVEL"][0]);
+            Coordinate shovelLoc = GetSpotFromLocStr(Spots["SHOVEL"][0], []);
 
             return $"{shovelLoc.X},{shovelLoc.Y}";
         }
@@ -63,22 +66,28 @@
                     {
                         Spots[p[0]].Add(p[1]);
                     }
+                    AddFlippedSpot(p[0], p[1]);
                 }
             }
 
-            Coordinate shovelLoc = GetSpotFromLocStr(Spots["X"][0]);
+            Coordinate shovelLoc = GetSpotFromLocStr(Spots["X"][0], []);
 
             return $"{shovelLoc.X},{shovelLoc.Y}";
         }
 
-        private Coordinate GetSpotFromLocStr(string locStr)
+        private Coordinate GetSpotFromLocStr(string locStr, List<string> unknowns)
         {
             if (locStr.StartsWith("between"))
             {
                 locStr = locStr.Replace("between ", "");
+                if (locStr.Contains("["))
+                {
+                    return GetFlippedBetween(locStr);
+                }
+
                 string[] parts = locStr.Split(" and ");
-                Coordinate spot1 = GetSpot(parts[0]);
-                Coordinate spot2 = GetSpot(parts[1]);
+                Coordinate spot1 = GetSpot(parts[0], unknowns);
+                Coordinate spot2 = GetSpot(parts[1], unknowns);
 
                 if (spot1 == null || spot2 == null)
                     return null;
@@ -88,7 +97,7 @@
             else // +x,-y
             {
                 string[] parts = locStr.Split(" from ");
-                Coordinate spot1 = GetSpot(parts[1]);
+                Coordinate spot1 = GetSpot(parts[1], unknowns);
                 if (spot1 == null)
                 {
                     return null;
@@ -97,24 +106,28 @@
             }
         }
 
-        private Coordinate GetSpot(string spot)
+        private Coordinate GetSpot(string spot, List<string> unknowns)
         {
             if (KnownSpots.TryGetValue(spot, out Coordinate? value))
             {
                 return value;
             }
-
-            if (Spots.ContainsKey(spot) == false)
+            else
             {
-                return null;
-            }
+                unknowns.Add(spot);
+            }    
+
             List<string> locStr = Spots[spot];
             Coordinate calcSpot = null;
-            foreach (string loc in locStr)
+            for(int i = 0; i < locStr.Count; i++)
             {
-                calcSpot = GetSpotFromLocStr(loc);
+                string loc = locStr[i];
+                if (unknowns.Any(x => loc.Contains(x)))
+                    continue;
+                calcSpot = GetSpotFromLocStr(loc, unknowns);
                 if (calcSpot != null)
                 {
+                    unknowns.Remove(spot);
                     break;
                 }
             }
@@ -125,6 +138,49 @@
             }
 
             return calcSpot;
+        }
+
+        private void AddFlippedSpot(string a, string spotStr)
+        {
+            if (spotStr.Contains("from"))
+            {
+                string[] p = spotStr.Split(" from ");
+                string ops = p[0];
+                string b = p[1];
+                string[] parts = ops.Split(",");
+                if (parts[0][0] == '+') parts[0] = "-" + parts[0][1..];
+                else parts[0] = "+" + parts[0][1..];
+
+                if (parts[1][0] == '+') parts[1] = "-" + parts[1][1..];
+                else parts[1] = "+" + parts[1][1..];
+                string newSpotStr = string.Join(",", parts) + " from " + a;
+                if (Spots.ContainsKey(b) == false)
+                {
+                    Spots.Add(b, [newSpotStr]);
+                }
+                else
+                {
+                    Spots[b].Add(newSpotStr);
+                }
+            }
+            else //between
+            {
+                spotStr = spotStr.Replace("between ", "");
+                string[] parts = spotStr.Split(" and ");
+                string b = parts[0];
+                string c = parts[1];
+                string newSpotStrB = $"[{a}-{c}] from {c}";
+                string newSpotStrC = $"[{a}-{b}] from {b}";
+                if (Spots.ContainsKey(b) == false)
+                    Spots.Add(b, [newSpotStrB]);
+                else
+                    Spots[b].Add(newSpotStrB);
+                
+                if (Spots.ContainsKey(c) == false)
+                    Spots.Add(c, [newSpotStrC]);
+                else
+                    Spots[c].Add(newSpotStrC);
+            }
         }
 
         private Coordinate GetModified(string ops, Coordinate spot)
@@ -156,6 +212,17 @@
                 c1.X + xMod,
                 c1.Y + yMod
             );
+
+            return spot;
+        }
+
+
+
+        private Coordinate GetFlippedBetween(string betweenStr)
+        {
+            betweenStr = betweenStr.Replace("[", "").Replace("]", "");
+
+            Coordinate spot = new Coordinate(0, 0);
 
             return spot;
         }
