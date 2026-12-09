@@ -1,4 +1,6 @@
-﻿namespace AOC
+﻿using System.Diagnostics;
+
+namespace AOC
 {
     public abstract class Solution
     {
@@ -29,12 +31,24 @@
 
         public void SolvePartOne()
         {
+            var sw = Stopwatch.StartNew();
+
             Console.WriteLine(GetPartOneSolution());
+
+            sw.Stop();
+            Console.WriteLine();
+            Console.WriteLine($"Run Time: {sw.Elapsed.TotalMilliseconds:F4} ms");
         }
 
         public void SolvePartTwo()
         {
+            var sw = Stopwatch.StartNew();
+
             Console.WriteLine(GetPartTwoSolution());
+
+            sw.Stop();
+            Console.WriteLine();
+            Console.WriteLine($"Run Time: {sw.Elapsed.TotalMilliseconds:F4} ms");
         }
 
         private string[] ReadFile(string fileName)
