@@ -16,5 +16,5 @@ solution = new Day08(); //part two is probably some math crap, idk I can't figur
 //solution = new Day11();
 //solution = new Day12();
 
-solution.SolvePartOne();
-//solution.SolvePartTwo();
+//solution.SolvePartOne();
+solution.SolvePartTwo();
