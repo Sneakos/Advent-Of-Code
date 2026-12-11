@@ -3,6 +3,7 @@
     public class Day09 : Solution
     {
         List<(Location, char)> badLocs = [];
+        Dictionary<Location, char> goodLocs = [];
 
         public override string GetPartOneSolution()
         {
@@ -77,43 +78,72 @@
             }
         }
 
-        public bool SolveBoardPartTwo(char[,] board, Location currLoc, int depth)
+        public LoopResult SolveBoardPartTwo(char[,] board, Location currLoc, int depth)
         {
-            ValidMoves moves = GetValidMoves(currLoc.Row, currLoc.Col, board, false);
-            List<char> validChars = moves.GetAllMoves();
-            bool found = false;
+            List<char> validChars;
+            if (goodLocs.ContainsKey(currLoc))
+            {
+                validChars = [goodLocs[currLoc]];
+            }
+            else
+            {
+                ValidMoves moves = GetValidMoves(currLoc.Row, currLoc.Col, board, false);
+                validChars = moves.GetAllMoves();
+            }
+            LoopResult result = new();
+            if(validChars.Count == 0)
+            {
+                result.NoValidSpots = true;
+                return result;
+            }
 
             foreach(char c in validChars)
             {
                 var checking = (currLoc, c);
-                if (badLocs.Contains(checking))
-                    continue;
                 char before = board[currLoc.Row, currLoc.Col];
                 board[currLoc.Row, currLoc.Col] = c;
-                LoopResult result = CheckLoop(board);
+                result = CheckLoop(board);
 
                 if (result.HitDot)
                 {
                     Location nextToCheck = result.HitDotLocation;
 
-                    found = SolveBoardPartTwo(board, nextToCheck, depth+1);
+                    result = SolveBoardPartTwo(board, nextToCheck, depth+1);
 
-                    if (found) break;
+                    if (result.Valid) break;
                 }
                 else if (result.Valid)
                 {
-                    found = true;
                     break;
                 }
-
-                if (result.HitObstruction || result.OutOfBounds)
+                if (result.SmallLoop)
                 {
-                    badLocs.Add(checking);
+                    //PrintBoard(board);
+                    bool dots = CheckForDots(currLoc, board);
+                    if (!dots)
+                    {
+                        goodLocs[currLoc] = c;
+                    }
                 }
+
                 board[currLoc.Row, currLoc.Col] = before;
             }
 
-            return found;
+            return result;
+        }
+
+        private bool CheckForDots(Location loc, char[,] board)
+        {
+            if (loc.Row - 1 >= 0 && board[loc.Row - 1, loc.Col] == '.')
+                return true;
+            if (loc.Row + 1 < board.GetLength(0) && board[loc.Row + 1, loc.Col] == '.')
+                return true;
+            if (loc.Col - 1 >= 0 && board[loc.Row, loc.Col - 1] == '.')
+                return true;
+            if (loc.Col + 1 < board.GetLength(1) && board[loc.Row, loc.Col + 1] == '.')
+                return true;
+
+            return false;
         }
 
         private long GetMicroseconds(char[,] board)
@@ -471,11 +501,13 @@
         public bool HitObstruction { get; set; } = false;
         public bool HitDot { get; set; } = false;
         public Location HitDotLocation { get; set; }
+        public bool NoValidSpots { get; set; } = false;
+
         public bool Valid
         {
             get
             {
-                return !OutOfBounds && !SmallLoop && !HitObstruction && !HitDot;
+                return !OutOfBounds && !SmallLoop && !HitObstruction && !HitDot && !NoValidSpots;
             }
         }
     }
